@@ -1,0 +1,4 @@
+// Event contracts shared between services. Pure Java records: no framework, no behaviour.
+plugins {
+    id 'java-library'
+}
