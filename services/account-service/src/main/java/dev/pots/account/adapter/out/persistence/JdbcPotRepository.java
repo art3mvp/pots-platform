@@ -7,6 +7,7 @@ import dev.pots.money.Money;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -51,6 +52,14 @@ class JdbcPotRepository implements PotRepository {
                 .param("accountId", accountId.toString())
                 .query(JdbcPotRepository::toPot)
                 .list();
+    }
+
+    @Override
+    public Optional<Pot> findById(UUID potId) {
+        return jdbc.sql("SELECT * FROM pot WHERE id = :id")
+                .param("id", potId.toString())
+                .query(JdbcPotRepository::toPot)
+                .optional();
     }
 
     private static Pot toPot(ResultSet row, int rowNumber) throws SQLException {

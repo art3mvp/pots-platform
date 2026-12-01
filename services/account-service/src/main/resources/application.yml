@@ -5,6 +5,17 @@ spring:
     url: jdbc:mysql://localhost:3306/account
     username: account
     password: local-account
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      # Wait for all in-sync replicas and deduplicate broker-side retries.
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      auto-offset-reset: earliest
+      # Offsets are committed by the listener container after the handler returns.
+      enable-auto-commit: false
 server:
   port: 8081
 management:

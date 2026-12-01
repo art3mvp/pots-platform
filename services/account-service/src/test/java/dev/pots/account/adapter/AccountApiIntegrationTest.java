@@ -7,37 +7,16 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.web.client.RestClient;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.mysql.MySQLContainer;
 
 /**
- * Runs the real application against a real MySQL in Docker and calls it over HTTP, so the SQL,
- * the Flyway migration and the JSON mapping are all exercised.
+ * Calls the running service over HTTP, so the SQL, the Flyway migration and the JSON mapping
+ * are all exercised.
  */
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
-@Testcontainers
-class AccountApiIntegrationTest {
-
-    private static final ParameterizedTypeReference<Map<String, Object>> JSON_OBJECT =
-            new ParameterizedTypeReference<>() { };
-
-    @Container
-    @ServiceConnection
-    static final MySQLContainer MYSQL = new MySQLContainer("mysql:8.4");
-
-    @LocalServerPort
-    int port;
+class AccountApiIntegrationTest extends IntegrationTest {
 
     @Autowired
     JdbcClient jdbc;
@@ -106,17 +85,5 @@ class AccountApiIntegrationTest {
                 .exchange((request, response) -> response.getStatusCode());
 
         assertThat(status).isEqualTo(HttpStatus.BAD_REQUEST);
-    }
-
-    private ResponseEntity<Map<String, Object>> post(String path, String idempotencyKey, Object body) {
-        return client().post().uri(path)
-                .header("Idempotency-Key", idempotencyKey)
-                .body(body)
-                .exchange((request, response) ->
-                        ResponseEntity.status(response.getStatusCode()).body(response.bodyTo(JSON_OBJECT)));
-    }
-
-    private RestClient client() {
-        return RestClient.create("http://localhost:" + port);
     }
 }

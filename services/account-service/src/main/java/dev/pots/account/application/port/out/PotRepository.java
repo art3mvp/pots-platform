@@ -2,6 +2,7 @@ package dev.pots.account.application.port.out;
 
 import dev.pots.account.domain.Pot;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Outbound port: stores pots. */
@@ -23,4 +24,12 @@ public interface PotRepository {
      * @return the pots, oldest first
      */
     List<Pot> findByAccountId(UUID accountId);
+
+    /**
+     * Finds a pot by id.
+     *
+     * @param potId id to look up
+     * @return the pot, if it exists
+     */
+    Optional<Pot> findById(UUID potId);
 }
