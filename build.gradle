@@ -1,0 +1,35 @@
+// Root build: shared conventions for every module (Java 21, JUnit 5, Javadoc lint).
+plugins {
+    alias(libs.plugins.spring.boot) apply false
+}
+
+subprojects {
+    group = 'dev.pots'
+    version = '0.1.0-SNAPSHOT'
+
+    plugins.withType(JavaPlugin).configureEach {
+        java {
+            toolchain {
+                languageVersion = JavaLanguageVersion.of(21)
+            }
+        }
+
+        dependencies {
+            // The Spring Boot BOM pins every third-party version in one place.
+            implementation platform(rootProject.libs.spring.boot.bom)
+            testImplementation platform(rootProject.libs.spring.boot.bom)
+            testImplementation 'org.junit.jupiter:junit-jupiter'
+            testImplementation 'org.assertj:assertj-core'
+            testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        }
+
+        tasks.withType(JavaCompile).configureEach {
+            options.encoding = 'UTF-8'
+            options.compilerArgs += ['-Xlint:all', '-parameters']
+        }
+
+        tasks.withType(Test).configureEach {
+            useJUnitPlatform()
+        }
+    }
+}
