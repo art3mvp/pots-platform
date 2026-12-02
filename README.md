@@ -42,9 +42,3 @@ docs/adr/         architecture decision records
 ## Status
 
 Work in progress. See `docs/adr/` for the decisions taken so far.
-
-## AI usage
-
-This project was built with the help of an AI coding assistant. Every change is compiled,
-tested and reviewed before it is committed, and design decisions are written down as ADRs so
-they can be challenged.
