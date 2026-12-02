@@ -13,6 +13,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionOperations;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Records journals. One journal is one database transaction: its header, its postings and the
@@ -55,9 +56,18 @@ public class LedgerService implements PostJournalUseCase, ViewBalanceQuery {
     }
 
     @Override
+    public void prepareAccounts(Journal journal) {
+        journal.postings().stream().sorted(LOCK_ORDER).forEach(posting -> ledger.ensureAccount(posting.account()));
+    }
+
+    @Override
     public boolean post(Journal journal) {
         List<Posting> ordered = journal.postings().stream().sorted(LOCK_ORDER).toList();
-        ordered.forEach(posting -> ledger.ensureAccount(posting.account()));
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            // Inside a caller's transaction this would bring back the deadlock described above,
+            // so there the caller prepares the accounts before opening its transaction.
+            prepareAccounts(journal);
+        }
 
         return Boolean.TRUE.equals(transaction.execute(status -> {
             if (!ledger.insertJournalIfAbsent(journal)) {

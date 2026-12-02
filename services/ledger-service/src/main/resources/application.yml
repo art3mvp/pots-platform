@@ -5,6 +5,27 @@ spring:
     url: jdbc:mysql://localhost:3306/ledger
     username: ledger
     password: local-ledger
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      # Wait for all in-sync replicas and deduplicate broker-side retries.
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      auto-offset-reset: earliest
+      # Offsets are committed by the listener container after the handler returns.
+      enable-auto-commit: false
+pots:
+  bank:
+    # The bank's Open Banking API. Locally this is services/fake-bank.
+    base-url: http://localhost:8090
+    # Shared secret that signs the bank's notifications. Local value only; real ones come
+    # from the environment (POTS_BANK_WEBHOOK_SECRET).
+    webhook-secret: local-webhook-secret
+  payments:
+    # A consent the customer has not authorised after this long is given up.
+    consent-ttl: 15m
 server:
   port: 8082
 management:

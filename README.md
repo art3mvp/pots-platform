@@ -13,7 +13,8 @@ the patterns a real money-handling system needs.
 | --- | --- |
 | Java 21, Spring Boot 4, hexagonal architecture | every service under `services/` |
 | Exact money arithmetic | `libs/money` |
-| Kafka, transactional outbox, idempotent consumers, DLQs | ledger and dealing services (in progress) |
+| Kafka, transactional outbox, idempotent consumers, DLQs | `libs/kafka-support`, account and ledger services |
+| Deposit saga with compensation, signed webhooks | account service (request, allowance) and ledger service (bank payment, ledger entry) |
 | MySQL for writes, DynamoDB read model | ledger, portfolio services (in progress) |
 | FIX protocol to a broker | dealing service and fake broker (planned) |
 | Open Banking (PSD2) payment initiation | `services/fake-bank` (consent, authorisation, payment, signed webhooks); funding flow in the ledger (in progress) |
@@ -42,9 +43,3 @@ docs/adr/         architecture decision records
 ## Status
 
 Work in progress. See `docs/adr/` for the decisions taken so far.
-
-## AI usage
-
-This project was built with the help of an AI coding assistant. Every change is compiled,
-tested and reviewed before it is committed, and design decisions are written down as ADRs so
-they can be challenged.
