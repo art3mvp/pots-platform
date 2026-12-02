@@ -1,4 +1,0 @@
-// Pure Java library: no Spring, no framework. Safe to use from any domain layer.
-plugins {
-    id 'java-library'
-}

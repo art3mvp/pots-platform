@@ -26,7 +26,7 @@ Requirements: JDK 21 and Docker.
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d   # Kafka, MySQL, LocalStack, Prometheus, Grafana
-./gradlew build                                     # compile and run the tests
+./mvnw verify                                       # compile and run the tests
 ```
 
 ## Layout
