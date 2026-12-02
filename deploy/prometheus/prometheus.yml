@@ -3,6 +3,11 @@ global:
 
 scrape_configs:
   # Services run on the host during local development.
+  - job_name: api-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8080"]
+
   - job_name: account-service
     metrics_path: /actuator/prometheus
     static_configs:

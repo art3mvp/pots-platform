@@ -42,6 +42,7 @@ docker compose -f deploy/docker-compose.yml up -d   # Kafka, MySQL, LocalStack, 
 ```
 libs/money        money value type (no framework)
 services/         one Spring Boot application per bounded context
+services/api-gateway  single entry point for client apps, routes to the services
 services/fake-bank  stand-in for a bank's Open Banking API, used locally and in tests
 services/fake-broker  stand-in for an executing broker, accepts orders over FIX 4.4
 deploy/           docker-compose and Kubernetes manifests
@@ -65,6 +66,7 @@ docs/adr/         architecture decision records
 | [0009](docs/adr/0009-open-banking-payment-initiation-for-deposits.md) | Open Banking payment initiation for deposits |
 | [0010](docs/adr/0010-json-events-with-a-shared-contract-library.md) | JSON events with a shared contract library |
 | [0011](docs/adr/0011-exactly-once-effects-in-dynamodb.md) | Exactly-once effects in DynamoDB |
+| [0012](docs/adr/0012-api-gateway-as-the-single-entry-point.md) | One API gateway in front of the services |
 
 ## Status
 
