@@ -89,6 +89,42 @@ class DepositFlowIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void isaAllowanceShowsWhatIsUsedAndWhatIsLeft() {
+        Pot pot = openAccountWithPot("ISA");
+        deposit(pot, "first", "15000.00");
+        deposit(pot, "second", "1234.56");
+
+        Map<String, Object> allowance = client().get().uri("/v1/accounts/{id}/isa-allowance", pot.accountId())
+                .retrieve().body(JSON_OBJECT);
+
+        assertThat(allowance.get("limit")).isEqualTo(Map.of("amount", "20000.00", "currency", "GBP"));
+        assertThat(allowance.get("used")).isEqualTo(Map.of("amount", "16234.56", "currency", "GBP"));
+        assertThat(allowance.get("remaining")).isEqualTo(Map.of("amount", "3765.44", "currency", "GBP"));
+        assertThat((String) allowance.get("taxYear")).matches("\\d{4}/\\d{2}");
+    }
+
+    @Test
+    void untouchedIsaHasTheWholeAllowanceLeft() {
+        Pot pot = openAccountWithPot("ISA");
+
+        Map<String, Object> allowance = client().get().uri("/v1/accounts/{id}/isa-allowance", pot.accountId())
+                .retrieve().body(JSON_OBJECT);
+
+        assertThat(allowance.get("used")).isEqualTo(Map.of("amount", "0.00", "currency", "GBP"));
+        assertThat(allowance.get("remaining")).isEqualTo(Map.of("amount", "20000.00", "currency", "GBP"));
+    }
+
+    @Test
+    void generalInvestmentAccountHasNoIsaAllowance() {
+        Pot pot = openAccountWithPot("GIA");
+
+        int status = client().get().uri("/v1/accounts/{id}/isa-allowance", pot.accountId())
+                .exchange((request, response) -> response.getStatusCode().value());
+
+        assertThat(status).isEqualTo(404);
+    }
+
+    @Test
     void generalInvestmentAccountHasNoLimit() {
         Pot pot = openAccountWithPot("GIA");
 
