@@ -105,6 +105,28 @@ class DealingFlowIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void listsTheOrdersOfAPotNewestFirst() {
+        UUID pot = UUID.randomUUID();
+        Object first = placeOrder("list-1", pot, "GB00TEST0102", "BUY", "1").getBody().get("id");
+        Object second = placeOrder("list-2", pot, "GB00TEST0102", "SELL", "0.5").getBody().get("id");
+        placeOrder("list-3", UUID.randomUUID(), "GB00TEST0102", "BUY", "9");
+
+        List<Map<String, Object>> orders = client().get().uri("/v1/orders?potId={pot}", pot)
+                .retrieve().body(JSON_LIST);
+
+        assertThat(orders).extracting(order -> order.get("id")).containsExactly(second, first);
+        assertThat(orders.getFirst()).containsEntry("side", "SELL").containsEntry("quantity", "0.5");
+    }
+
+    @Test
+    void potWithoutOrdersGetsAnEmptyList() {
+        List<Map<String, Object>> orders = client().get().uri("/v1/orders?potId={pot}", UUID.randomUUID())
+                .retrieve().body(JSON_LIST);
+
+        assertThat(orders).isEmpty();
+    }
+
+    @Test
     void invalidOrdersAreRefused() {
         UUID pot = UUID.randomUUID();
 
