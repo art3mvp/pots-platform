@@ -3,6 +3,7 @@ package dev.pots.account.application;
 import dev.pots.account.application.port.in.CompleteDepositUseCase;
 import dev.pots.account.application.port.in.RequestDepositUseCase;
 import dev.pots.account.application.port.in.ViewDepositQuery;
+import dev.pots.account.application.port.in.ViewIsaAllowanceQuery;
 import dev.pots.account.application.port.out.AccountRepository;
 import dev.pots.account.application.port.out.DepositEventPublisher;
 import dev.pots.account.application.port.out.DepositRepository;
@@ -15,6 +16,8 @@ import dev.pots.account.domain.DepositNotFoundException;
 import dev.pots.account.domain.DepositStatus;
 import dev.pots.account.domain.IsaAllowance;
 import dev.pots.account.domain.IsaAllowanceExceededException;
+import dev.pots.account.domain.IsaAllowanceUsage;
+import dev.pots.account.domain.NoIsaAllowanceException;
 import dev.pots.account.domain.Pot;
 import dev.pots.account.domain.PotNotFoundException;
 import dev.pots.account.domain.TaxYear;
@@ -42,7 +45,7 @@ import org.springframework.transaction.annotation.Transactional;
  * </ol>
  */
 @Service
-public class DepositService implements RequestDepositUseCase, CompleteDepositUseCase, ViewDepositQuery {
+public class DepositService implements RequestDepositUseCase, CompleteDepositUseCase, ViewDepositQuery, ViewIsaAllowanceQuery {
 
     /** Tax years follow UK dates, whatever time zone the server runs in. */
     private static final ZoneId UK = ZoneId.of("Europe/London");
@@ -85,7 +88,7 @@ public class DepositService implements RequestDepositUseCase, CompleteDepositUse
         Pot pot = pots.findById(command.potId()).orElseThrow(() -> new PotNotFoundException(command.potId()));
         Account account = accounts.findById(pot.accountId())
                 .orElseThrow(() -> new AccountNotFoundException(pot.accountId()));
-        TaxYear taxYear = TaxYear.of(LocalDate.now(clock.withZone(UK)));
+        TaxYear taxYear = currentTaxYear();
         Deposit deposit = Deposit.request(account, pot, command.amount(), taxYear);
 
         // The insert doubles as the idempotency check: a retried request finds the row already
@@ -137,5 +140,20 @@ public class DepositService implements RequestDepositUseCase, CompleteDepositUse
     public List<Deposit> deposits(UUID potId) {
         pots.findById(potId).orElseThrow(() -> new PotNotFoundException(potId));
         return deposits.findByPotId(potId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public IsaAllowanceUsage isaAllowance(UUID accountId) {
+        Account account = accounts.findById(accountId).orElseThrow(() -> new AccountNotFoundException(accountId));
+        if (!account.type().hasContributionLimit()) {
+            throw new NoIsaAllowanceException(accountId, account.type());
+        }
+        TaxYear taxYear = currentTaxYear();
+        return IsaAllowanceUsage.of(taxYear, subscriptions.subscribed(accountId, taxYear));
+    }
+
+    private TaxYear currentTaxYear() {
+        return TaxYear.of(LocalDate.now(clock.withZone(UK)));
     }
 }
