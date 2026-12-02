@@ -26,12 +26,14 @@
         <module>services/account-service</module>
         <module>services/ledger-service</module>
         <module>services/fake-bank</module>
+        <module>services/fake-broker</module>
     </modules>
 
     <properties>
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <archunit.version>1.5.1</archunit.version>
+        <quickfixj.version>3.0.2</quickfixj.version>
     </properties>
 
     <dependencyManagement>
@@ -51,6 +53,16 @@
                 <groupId>dev.pots</groupId>
                 <artifactId>kafka-support</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.quickfixj</groupId>
+                <artifactId>quickfixj-core</artifactId>
+                <version>${quickfixj.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.quickfixj</groupId>
+                <artifactId>quickfixj-messages-fix44</artifactId>
+                <version>${quickfixj.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.tngtech.archunit</groupId>
