@@ -15,6 +15,9 @@ public final class Topics {
     /** Payment and ledger outcomes from the ledger service. Key: account id. */
     public static final String MONEY_EVENTS = "money.events";
 
+    /** Order outcomes from the dealing service. Key: pot id. */
+    public static final String DEALING_EVENTS = "dealing.events";
+
     /** Suffix of the dead-letter topic that receives messages a consumer could not process. */
     public static final String DLQ_SUFFIX = ".dlq";
 

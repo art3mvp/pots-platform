@@ -27,6 +27,7 @@
         <module>services/ledger-service</module>
         <module>services/fake-bank</module>
         <module>services/fake-broker</module>
+        <module>services/dealing-service</module>
     </modules>
 
     <properties>
@@ -52,6 +53,11 @@
             <dependency>
                 <groupId>dev.pots</groupId>
                 <artifactId>kafka-support</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.pots</groupId>
+                <artifactId>fake-broker</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
