@@ -8,12 +8,15 @@ both flows.
 
 Each service owns its data and is the only one that touches it. Services never call each other
 directly: they publish events to Kafka and react to the events of others. The only synchronous
-calls go to the outside world, the bank and the broker. Yellow boxes are Kafka topics, grey
+calls go to the outside world, the bank and the broker. A client app reaches the services
+through the API gateway, which only forwards requests
+([ADR-0012](adr/0012-api-gateway-as-the-single-entry-point.md)). Yellow boxes are Kafka topics, grey
 ones are the stand-ins for the outside world.
 
 ```mermaid
 flowchart LR
     client([Client app])
+    gateway["<b>api-gateway</b><br/>routes public paths"]
 
     account["<b>account-service</b><br/>accounts, pots, deposits,<br/>ISA allowance<br/><i>MySQL</i>"]
     ledger["<b>ledger-service</b><br/>bank payments,<br/>double-entry ledger<br/><i>MySQL</i>"]
@@ -27,9 +30,11 @@ flowchart LR
     bank(["fake-bank<br/>Open Banking API"])
     broker(["fake-broker<br/>FIX 4.4 acceptor"])
 
-    client -- REST --> account
-    client -- REST --> dealing
-    client -- REST --> portfolio
+    client -- REST --> gateway
+    gateway --> account
+    gateway --> ledger
+    gateway --> dealing
+    gateway --> portfolio
 
     account -- DepositRequested --> accountEvents
     accountEvents --> ledger
@@ -50,6 +55,7 @@ flowchart LR
 
 | Service | Port | Owns | Publishes | Consumes |
 | --- | --- | --- | --- | --- |
+| api-gateway | 8080 | nothing; forwards public paths to the services | | |
 | account-service | 8081 | accounts, pots, deposits, ISA allowance (MySQL) | `account.events` | `money.events` |
 | ledger-service | 8082 | bank payments, journals, balances (MySQL) | `money.events` | `account.events` |
 | dealing-service | 8083 | customer orders, bulk orders (MySQL) | `dealing.events` | |

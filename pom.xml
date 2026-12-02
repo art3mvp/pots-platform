@@ -29,6 +29,7 @@
         <module>services/fake-broker</module>
         <module>services/dealing-service</module>
         <module>services/portfolio-service</module>
+        <module>services/api-gateway</module>
         <!-- Last on purpose: it starts the runnable jars the modules above have built. -->
         <module>e2e-tests</module>
     </modules>
@@ -40,10 +41,18 @@
         <quickfixj.version>3.0.2</quickfixj.version>
         <aws-sdk.version>2.59.15</aws-sdk.version>
         <karate.version>1.5.2</karate.version>
+        <spring-cloud.version>2026.0.0</spring-cloud.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>software.amazon.awssdk</groupId>
                 <artifactId>bom</artifactId>

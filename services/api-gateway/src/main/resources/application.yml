@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          # Only the paths a client app needs are listed. Everything else answers 404 here,
+          # which keeps internal endpoints (bank webhook, dealing window) off the public address.
+          routes:
+            - id: accounts
+              uri: ${pots.services.account}
+              predicates:
+                - Path=/v1/accounts/**
+            - id: deposits
+              uri: ${pots.services.account}
+              predicates:
+                - Path=/v1/pots/*/deposits/**
+            - id: deposit-payment
+              uri: ${pots.services.ledger}
+              predicates:
+                - Path=/v1/deposits/*/payment
+            - id: cash-balance
+              uri: ${pots.services.ledger}
+              predicates:
+                - Path=/v1/pots/*/cash-balance
+            - id: orders
+              uri: ${pots.services.dealing}
+              predicates:
+                - Path=/v1/orders/**
+            - id: portfolio
+              uri: ${pots.services.portfolio}
+              predicates:
+                - Path=/v1/pots/*/portfolio
+            # Stand-in for the bank's own authorisation page. A real bank is reached directly
+            # by the customer, not through this gateway; the route exists for local demos.
+            - id: bank-sandbox
+              uri: ${pots.services.bank}
+              predicates:
+                - Path=/sandbox/consents/**
+server:
+  port: 8080
+pots:
+  services:
+    account: http://localhost:8081
+    ledger: http://localhost:8082
+    dealing: http://localhost:8083
+    portfolio: http://localhost:8084
+    bank: http://localhost:8090
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true

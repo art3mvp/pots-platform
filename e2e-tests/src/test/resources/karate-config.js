@@ -9,6 +9,7 @@ function fn() {
     dealingUrl: karate.properties['dealingUrl'],
     portfolioUrl: karate.properties['portfolioUrl'],
     bankUrl: karate.properties['bankUrl'],
+    gatewayUrl: karate.properties['gatewayUrl'],
     uuid: function () { return java.util.UUID.randomUUID() + ''; }
   };
 }

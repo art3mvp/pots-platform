@@ -66,6 +66,7 @@ final class Platform implements AutoCloseable {
         int dealing = freePort();
         int portfolio = freePort();
         int bank = freePort();
+        int gateway = freePort();
         int brokerFix = freePort();
         String kafkaServers = "--spring.kafka.bootstrap-servers=" + kafka.getBootstrapServers();
 
@@ -88,14 +89,22 @@ final class Platform implements AutoCloseable {
                 "--server.port=" + portfolio, kafkaServers,
                 "--pots.dynamodb.endpoint=" + localstack.getEndpoint(),
                 "--pots.dynamodb.region=" + localstack.getRegion());
+        launch("api-gateway", "services/api-gateway", "",
+                "--server.port=" + gateway,
+                "--pots.services.account=http://localhost:" + account,
+                "--pots.services.ledger=http://localhost:" + ledger,
+                "--pots.services.dealing=http://localhost:" + dealing,
+                "--pots.services.portfolio=http://localhost:" + portfolio,
+                "--pots.services.bank=http://localhost:" + bank);
 
         urls.put("accountUrl", "http://localhost:" + account);
         urls.put("ledgerUrl", "http://localhost:" + ledger);
         urls.put("dealingUrl", "http://localhost:" + dealing);
         urls.put("portfolioUrl", "http://localhost:" + portfolio);
         urls.put("bankUrl", "http://localhost:" + bank);
+        urls.put("gatewayUrl", "http://localhost:" + gateway);
 
-        for (String service : List.of("accountUrl", "ledgerUrl", "dealingUrl", "portfolioUrl")) {
+        for (String service : List.of("accountUrl", "ledgerUrl", "dealingUrl", "portfolioUrl", "gatewayUrl")) {
             awaitHttp(urls.get(service) + "/actuator/health", 200);
         }
         // The fakes have no health endpoint: the bank answers 404 for an unknown payment once
@@ -135,7 +144,7 @@ final class Platform implements AutoCloseable {
         }
         List<String> command = new ArrayList<>(List.of(
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                // Six JVMs share the machine with three containers, so each stays small.
+                // Seven JVMs share the machine with three containers, so each stays small.
                 "-Xmx256m", "-jar", jar.toString()));
         command.addAll(List.of(arguments));
         File log = logs.resolve(name + ".log").toFile();
