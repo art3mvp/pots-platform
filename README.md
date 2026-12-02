@@ -19,7 +19,7 @@ the patterns a real money-handling system needs.
 | FIX protocol to a broker | `services/dealing-service` (daily dealing window, bulk orders over FIX 4.4) and `services/fake-broker` |
 | Open Banking (PSD2) payment initiation | `services/fake-bank` (consent, authorisation, payment, signed webhooks); funding flow in the ledger (in progress) |
 | Architecture decision records | `docs/adr/` |
-| Tests: JUnit 5, Testcontainers, ArchUnit, Karate | each module and `e2e-tests` (in progress) |
+| Tests: JUnit 5, Testcontainers, ArchUnit, Karate | each module; `e2e-tests` runs Karate scenarios against all services |
 
 ## Run it
 
@@ -27,7 +27,8 @@ Requirements: JDK 21 and Docker.
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d   # Kafka, MySQL, LocalStack, Prometheus, Grafana
-./mvnw verify                                       # compile and run the tests
+./mvnw verify                                       # compile, test, then run the end-to-end scenarios
+./mvnw test                                         # unit and integration tests only
 ```
 
 ## Layout
@@ -38,6 +39,7 @@ services/         one Spring Boot application per bounded context
 services/fake-bank  stand-in for a bank's Open Banking API, used locally and in tests
 services/fake-broker  stand-in for an executing broker, accepts orders over FIX 4.4
 deploy/           docker-compose and Kubernetes manifests
+e2e-tests/        Karate scenarios run against all services as separate processes
 docs/adr/         architecture decision records
 ```
 

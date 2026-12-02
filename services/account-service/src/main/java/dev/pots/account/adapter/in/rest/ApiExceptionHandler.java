@@ -1,6 +1,7 @@
 package dev.pots.account.adapter.in.rest;
 
 import dev.pots.account.domain.AccountNotFoundException;
+import dev.pots.account.domain.DepositNotFoundException;
 import dev.pots.account.domain.IsaAllowanceExceededException;
 import dev.pots.account.domain.PotNotFoundException;
 import org.springframework.http.HttpStatus;
@@ -17,12 +18,12 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     /**
-     * Maps a missing account or pot to 404.
+     * Maps a missing account, pot or deposit to 404.
      *
      * @param exception the failure
      * @return the problem body
      */
-    @ExceptionHandler({AccountNotFoundException.class, PotNotFoundException.class})
+    @ExceptionHandler({AccountNotFoundException.class, PotNotFoundException.class, DepositNotFoundException.class})
     public ProblemDetail notFound(RuntimeException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }

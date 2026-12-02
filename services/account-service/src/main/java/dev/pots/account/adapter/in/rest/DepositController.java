@@ -2,6 +2,7 @@ package dev.pots.account.adapter.in.rest;
 
 import dev.pots.account.adapter.in.rest.AccountController.MoneyDto;
 import dev.pots.account.application.port.in.RequestDepositUseCase;
+import dev.pots.account.application.port.in.ViewDepositQuery;
 import dev.pots.account.domain.Deposit;
 import dev.pots.account.domain.DepositStatus;
 import dev.pots.money.Money;
@@ -12,6 +13,7 @@ import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,14 +28,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class DepositController {
 
     private final RequestDepositUseCase requestDeposit;
+    private final ViewDepositQuery viewDeposit;
 
     /**
      * Creates the controller.
      *
      * @param requestDeposit use case that accepts deposits
+     * @param viewDeposit query that reads deposits
      */
-    public DepositController(RequestDepositUseCase requestDeposit) {
+    public DepositController(RequestDepositUseCase requestDeposit, ViewDepositQuery viewDeposit) {
         this.requestDeposit = requestDeposit;
+        this.viewDeposit = viewDeposit;
     }
 
     /**
@@ -56,6 +61,18 @@ public class DepositController {
         Deposit deposit = requestDeposit.requestDeposit(
                 new RequestDepositUseCase.Command(potId, amount, idempotencyKey));
         return ResponseEntity.accepted().body(DepositResponse.from(deposit));
+    }
+
+    /**
+     * Returns a deposit, so a client can follow it from requested to settled or failed.
+     *
+     * @param potId pot the deposit belongs to
+     * @param depositId deposit to read
+     * @return the deposit
+     */
+    @GetMapping("/{depositId}")
+    public DepositResponse get(@PathVariable UUID potId, @PathVariable UUID depositId) {
+        return DepositResponse.from(viewDeposit.deposit(potId, depositId));
     }
 
     /**

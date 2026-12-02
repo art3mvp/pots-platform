@@ -143,6 +143,21 @@ class DepositFlowIntegrationTest extends IntegrationTest {
         assertThat(dead.value()).isEqualTo(poison);
     }
 
+    @Test
+    void depositCanBeReadBackAndOnlyThroughItsOwnPot() {
+        Pot pot = openAccountWithPot("GIA");
+        Pot otherPot = openAccountWithPot("GIA");
+        String depositId = (String) deposit(pot, "read-back", "25.00").getBody().get("id");
+
+        Map<String, Object> found = client().get().uri("/v1/pots/{potId}/deposits/{id}", pot.potId(), depositId)
+                .retrieve().body(JSON_OBJECT);
+        int throughOtherPot = client().get().uri("/v1/pots/{potId}/deposits/{id}", otherPot.potId(), depositId)
+                .exchange((request, response) -> response.getStatusCode().value());
+
+        assertThat(found).containsEntry("id", depositId).containsEntry("status", "REQUESTED");
+        assertThat(throughOtherPot).isEqualTo(404);
+    }
+
     private Pot openAccountWithPot(String accountType) {
         Map<String, Object> account = post("/v1/accounts", UUID.randomUUID().toString(),
                 Map.of("customerId", UUID.randomUUID(), "type", accountType, "currency", "GBP")).getBody();
