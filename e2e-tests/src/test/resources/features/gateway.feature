@@ -71,6 +71,13 @@ Feature: A client app reaches every service through one address
     Then status 200
     And match response == []
 
+  Scenario: The instruments on offer are listed with a price
+    Given url gatewayUrl
+    And path 'v1/instruments'
+    When method get
+    Then status 200
+    And match response contains { isin: 'IE00B4L5Y983', name: 'Global Equity ETF', indicativePrice: { amount: '82.14', currency: 'GBP' } }
+
   Scenario: Internal endpoints are not reachable through the gateway
     Given url gatewayUrl
     And path 'v1/webhooks/bank'

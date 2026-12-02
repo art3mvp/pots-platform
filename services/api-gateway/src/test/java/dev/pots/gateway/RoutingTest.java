@@ -61,6 +61,7 @@ class RoutingTest {
         "GET,  /v1/pots/p1/cash-balance,           ledger",
         "POST, /v1/orders,                         dealing",
         "GET,  /v1/orders/o1,                      dealing",
+        "GET,  /v1/instruments,                    dealing",
         "GET,  /v1/pots/p1/portfolio,              portfolio",
         "POST, /sandbox/consents/c1/authorise,     bank",
     })

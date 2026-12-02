@@ -127,6 +127,17 @@ class DealingFlowIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void listsTheInstrumentsOnOfferWithAnIndicativePrice() {
+        List<Map<String, Object>> instruments = client().get().uri("/v1/instruments").retrieve().body(JSON_LIST);
+
+        assertThat(instruments).extracting(instrument -> instrument.get("isin"))
+                .containsExactly("IE00B4L5Y983", "IE00B1FZS798", "IE00B3F81R35");
+        assertThat(instruments.getFirst())
+                .containsEntry("name", "Global Equity ETF")
+                .containsEntry("indicativePrice", Map.of("amount", "82.14", "currency", "GBP"));
+    }
+
+    @Test
     void invalidOrdersAreRefused() {
         UUID pot = UUID.randomUUID();
 
