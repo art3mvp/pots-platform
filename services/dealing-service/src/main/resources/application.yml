@@ -21,6 +21,20 @@ pots:
   dealing:
     # Shortly after the 14:00 London cut-off on every working day.
     close-cron: "0 5 14 * * MON-FRI"
+    # What customers can invest in. Prices are indicative: an order is executed at the price
+    # of its dealing window. Locally these match the prices services/fake-broker fills at.
+    catalogue:
+      currency: GBP
+      instruments:
+        - isin: IE00B4L5Y983
+          name: Global Equity ETF
+          price: "82.14"
+        - isin: IE00B1FZS798
+          name: UK Gilts ETF
+          price: "131.07"
+        - isin: IE00B3F81R35
+          name: Corporate Bond ETF
+          price: "104.55"
   broker:
     fix:
       enabled: true

@@ -28,6 +28,10 @@ spring:
               uri: ${pots.services.dealing}
               predicates:
                 - Path=/v1/orders/**
+            - id: instruments
+              uri: ${pots.services.dealing}
+              predicates:
+                - Path=/v1/instruments
             - id: portfolio
               uri: ${pots.services.portfolio}
               predicates:
