@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: fake-broker
+fakebroker:
+  # TCP port the FIX acceptor listens on.
+  port: 9878
+  # FIX identifies both ends of a session by name: this broker and its one client.
+  broker-comp-id: BROKER
+  client-comp-id: POTS
+  currency: GBP
+  # Execution price per ISIN. An order for any other instrument is rejected.
+  prices:
+    IE00B4L5Y983: "82.14"    # global equity ETF
+    IE00B1FZS798: "131.07"   # UK gilts ETF
+    IE00B3F81R35: "104.55"   # corporate bond ETF
