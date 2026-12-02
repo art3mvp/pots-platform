@@ -13,7 +13,8 @@ the patterns a real money-handling system needs.
 | --- | --- |
 | Java 21, Spring Boot 4, hexagonal architecture | every service under `services/` |
 | Exact money arithmetic | `libs/money` |
-| Kafka, transactional outbox, idempotent consumers, DLQs | ledger and dealing services (in progress) |
+| Kafka, transactional outbox, idempotent consumers, DLQs | `libs/kafka-support`, account and ledger services |
+| Deposit saga with compensation, signed webhooks | account service (request, allowance) and ledger service (bank payment, ledger entry) |
 | MySQL for writes, DynamoDB read model | ledger, portfolio services (in progress) |
 | FIX protocol to a broker | dealing service and fake broker (planned) |
 | Open Banking (PSD2) payment initiation | funding flow and fake bank (planned) |
