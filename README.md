@@ -43,6 +43,22 @@ e2e-tests/        Karate scenarios run against all services as separate processe
 docs/adr/         architecture decision records
 ```
 
+## Decisions
+
+| ADR | Decision |
+| --- | --- |
+| [0001](docs/adr/0001-transactional-outbox-with-polling-relay.md) | Transactional outbox with a polling relay |
+| [0002](docs/adr/0002-mysql-for-writes-dynamodb-for-read-model.md) | MySQL for writes, DynamoDB for the read model |
+| [0003](docs/adr/0003-money-as-minor-units.md) | Money as minor units |
+| [0004](docs/adr/0004-deposit-as-a-choreographed-saga.md) | Deposit as a choreographed saga with compensation |
+| [0005](docs/adr/0005-daily-dealing-window-with-bulk-orders.md) | Daily dealing window with bulk orders |
+| [0006](docs/adr/0006-partition-keys.md) | Partition keys |
+| [0007](docs/adr/0007-blocking-retries-and-dead-letter-topics.md) | Blocking retries, then dead-letter topics |
+| [0008](docs/adr/0008-fix-behind-an-anti-corruption-layer.md) | FIX behind an anti-corruption layer |
+| [0009](docs/adr/0009-open-banking-payment-initiation-for-deposits.md) | Open Banking payment initiation for deposits |
+| [0010](docs/adr/0010-json-events-with-a-shared-contract-library.md) | JSON events with a shared contract library |
+| [0011](docs/adr/0011-exactly-once-effects-in-dynamodb.md) | Exactly-once effects in DynamoDB |
+
 ## Status
 
 Work in progress. See `docs/adr/` for the decisions taken so far.
