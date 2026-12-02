@@ -2,6 +2,7 @@ package dev.pots.account.application.port.out;
 
 import dev.pots.account.domain.Deposit;
 import dev.pots.account.domain.DepositStatus;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -33,6 +34,14 @@ public interface DepositRepository {
      * @return the deposit, if it exists
      */
     Optional<Deposit> findById(UUID depositId);
+
+    /**
+     * Finds the deposits of a pot.
+     *
+     * @param potId pot to look up
+     * @return the deposits, newest first
+     */
+    List<Deposit> findByPotId(UUID potId);
 
     /**
      * Moves a deposit out of {@link DepositStatus#REQUESTED}, but only if it is still there.

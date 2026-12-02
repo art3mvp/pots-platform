@@ -158,6 +158,29 @@ class DepositFlowIntegrationTest extends IntegrationTest {
         assertThat(throughOtherPot).isEqualTo(404);
     }
 
+    @Test
+    void listsTheDepositsOfAPotNewestFirst() {
+        Pot pot = openAccountWithPot("GIA");
+        Pot otherPot = openAccountWithPot("GIA");
+        Object first = deposit(pot, "list-1", "10.00").getBody().get("id");
+        Object second = deposit(pot, "list-2", "20.00").getBody().get("id");
+        deposit(otherPot, "list-3", "30.00");
+
+        List<Map<String, Object>> deposits = client().get().uri("/v1/pots/{potId}/deposits", pot.potId())
+                .retrieve().body(JSON_LIST);
+
+        assertThat(deposits).extracting(deposit -> deposit.get("id")).containsExactly(second, first);
+        assertThat(deposits.getFirst().get("amount")).isEqualTo(Map.of("amount", "20.00", "currency", "GBP"));
+    }
+
+    @Test
+    void listingTheDepositsOfAnUnknownPotIsA404() {
+        int status = client().get().uri("/v1/pots/{potId}/deposits", UUID.randomUUID())
+                .exchange((request, response) -> response.getStatusCode().value());
+
+        assertThat(status).isEqualTo(404);
+    }
+
     private Pot openAccountWithPot(String accountType) {
         Map<String, Object> account = post("/v1/accounts", UUID.randomUUID().toString(),
                 Map.of("customerId", UUID.randomUUID(), "type", accountType, "currency", "GBP")).getBody();

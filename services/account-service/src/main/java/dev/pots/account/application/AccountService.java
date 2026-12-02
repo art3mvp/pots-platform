@@ -61,6 +61,12 @@ public class AccountService implements OpenAccountUseCase, CreatePotUseCase, Vie
 
     @Override
     @Transactional(readOnly = true)
+    public List<Account> listAccounts(UUID customerId) {
+        return accounts.findByCustomerId(customerId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Pot> listPots(UUID accountId) {
         getAccount(accountId);
         return pots.findByAccountId(accountId);

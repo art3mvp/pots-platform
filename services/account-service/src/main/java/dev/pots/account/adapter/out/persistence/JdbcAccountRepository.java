@@ -6,6 +6,7 @@ import dev.pots.account.domain.AccountType;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Currency;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -53,6 +54,14 @@ class JdbcAccountRepository implements AccountRepository {
                 .param("id", accountId.toString())
                 .query(JdbcAccountRepository::toAccount)
                 .optional();
+    }
+
+    @Override
+    public List<Account> findByCustomerId(UUID customerId) {
+        return jdbc.sql("SELECT * FROM account WHERE customer_id = :customerId ORDER BY created_at, id")
+                .param("customerId", customerId.toString())
+                .query(JdbcAccountRepository::toAccount)
+                .list();
     }
 
     private static Account toAccount(ResultSet row, int rowNumber) throws SQLException {

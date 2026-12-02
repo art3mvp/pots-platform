@@ -21,6 +21,7 @@ import dev.pots.account.domain.TaxYear;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -129,5 +130,12 @@ public class DepositService implements RequestDepositUseCase, CompleteDepositUse
         return deposits.findById(depositId)
                 .filter(deposit -> deposit.potId().equals(potId))
                 .orElseThrow(() -> new DepositNotFoundException(depositId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Deposit> deposits(UUID potId) {
+        pots.findById(potId).orElseThrow(() -> new PotNotFoundException(potId));
+        return deposits.findByPotId(potId);
     }
 }

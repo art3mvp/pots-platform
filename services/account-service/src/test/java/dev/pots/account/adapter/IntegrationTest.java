@@ -1,5 +1,6 @@
 package dev.pots.account.adapter;
 
+import java.util.List;
 import java.util.Map;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -22,6 +23,9 @@ import org.testcontainers.mysql.MySQLContainer;
 abstract class IntegrationTest {
 
     static final ParameterizedTypeReference<Map<String, Object>> JSON_OBJECT =
+            new ParameterizedTypeReference<>() { };
+
+    static final ParameterizedTypeReference<List<Map<String, Object>>> JSON_LIST =
             new ParameterizedTypeReference<>() { };
 
     @ServiceConnection

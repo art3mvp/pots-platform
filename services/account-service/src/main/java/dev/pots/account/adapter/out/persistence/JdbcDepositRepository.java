@@ -7,6 +7,7 @@ import dev.pots.account.domain.TaxYear;
 import dev.pots.money.Money;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -55,6 +56,14 @@ class JdbcDepositRepository implements DepositRepository {
                 .param("id", depositId.toString())
                 .query(JdbcDepositRepository::toDeposit)
                 .optional();
+    }
+
+    @Override
+    public List<Deposit> findByPotId(UUID potId) {
+        return jdbc.sql("SELECT * FROM deposit WHERE pot_id = :potId ORDER BY created_at DESC, id")
+                .param("potId", potId.toString())
+                .query(JdbcDepositRepository::toDeposit)
+                .list();
     }
 
     @Override

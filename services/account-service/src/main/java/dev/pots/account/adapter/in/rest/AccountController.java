@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -70,6 +71,18 @@ public class AccountController {
                 request.customerId(), request.type(), request.currency(), idempotencyKey));
         return ResponseEntity.created(URI.create("/v1/accounts/" + account.id()))
                 .body(AccountResponse.from(account));
+    }
+
+    /**
+     * Lists the accounts of a customer, so a client that only remembers the customer can find
+     * its accounts again.
+     *
+     * @param customerId owner of the accounts
+     * @return the accounts, oldest first; an empty list if the customer has none
+     */
+    @GetMapping
+    public List<AccountResponse> list(@RequestParam UUID customerId) {
+        return viewAccount.listAccounts(customerId).stream().map(AccountResponse::from).toList();
     }
 
     /**

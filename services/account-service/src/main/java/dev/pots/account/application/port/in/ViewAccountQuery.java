@@ -18,6 +18,14 @@ public interface ViewAccountQuery {
     Account getAccount(UUID accountId);
 
     /**
+     * Lists the accounts of a customer.
+     *
+     * @param customerId owner of the accounts
+     * @return the accounts, oldest first; empty if the customer has none
+     */
+    List<Account> listAccounts(UUID customerId);
+
+    /**
      * Lists the pots of an account.
      *
      * @param accountId id of the account
