@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: fake-bank
+server:
+  port: 8090
+fakebank:
+  # Where status notifications are sent: the ledger service's webhook endpoint.
+  webhook-url: http://localhost:8082/v1/webhooks/bank
+  # Shared secret used to sign notifications. Local value only.
+  webhook-secret: local-webhook-secret
+  # How long the bank takes to execute a payment after it is submitted.
+  settlement-delay: 1s
+  # A notification that is not acknowledged is sent again, this many times in total.
+  webhook-attempts: 5
+  webhook-retry-delay: 500ms

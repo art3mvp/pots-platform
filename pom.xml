@@ -25,6 +25,7 @@
         <module>libs/kafka-support</module>
         <module>services/account-service</module>
         <module>services/ledger-service</module>
+        <module>services/fake-bank</module>
     </modules>
 
     <properties>

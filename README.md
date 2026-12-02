@@ -16,7 +16,7 @@ the patterns a real money-handling system needs.
 | Kafka, transactional outbox, idempotent consumers, DLQs | ledger and dealing services (in progress) |
 | MySQL for writes, DynamoDB read model | ledger, portfolio services (in progress) |
 | FIX protocol to a broker | dealing service and fake broker (planned) |
-| Open Banking (PSD2) payment initiation | funding flow and fake bank (planned) |
+| Open Banking (PSD2) payment initiation | `services/fake-bank` (consent, authorisation, payment, signed webhooks); funding flow in the ledger (in progress) |
 | Architecture decision records | `docs/adr/` |
 | Tests: JUnit 5, Testcontainers, ArchUnit, Karate | each module and `e2e-tests` (in progress) |
 
@@ -34,6 +34,7 @@ docker compose -f deploy/docker-compose.yml up -d   # Kafka, MySQL, LocalStack, 
 ```
 libs/money        money value type (no framework)
 services/         one Spring Boot application per bounded context
+services/fake-bank  stand-in for a bank's Open Banking API, used locally and in tests
 deploy/           docker-compose and Kubernetes manifests
 docs/adr/         architecture decision records
 ```
