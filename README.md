@@ -15,7 +15,7 @@ the patterns a real money-handling system needs.
 | Exact money arithmetic | `libs/money` |
 | Kafka, transactional outbox, idempotent consumers, DLQs | `libs/kafka-support`, account and ledger services |
 | Deposit saga with compensation, signed webhooks | account service (request, allowance) and ledger service (bank payment, ledger entry) |
-| MySQL for writes, DynamoDB read model | ledger, portfolio services (in progress) |
+| MySQL for writes, DynamoDB read model (CQRS) | account, ledger and dealing services write to MySQL; `services/portfolio-service` reads from DynamoDB |
 | FIX protocol to a broker | `services/dealing-service` (daily dealing window, bulk orders over FIX 4.4) and `services/fake-broker` |
 | Open Banking (PSD2) payment initiation | `services/fake-bank` (consent, authorisation, payment, signed webhooks); funding flow in the ledger (in progress) |
 | Architecture decision records | `docs/adr/` |

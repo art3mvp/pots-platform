@@ -3,6 +3,7 @@ package dev.pots.kafka;
 import dev.pots.events.Topics;
 import org.apache.kafka.common.TopicPartition;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -18,8 +19,13 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Wires the shared Kafka plumbing into any service that has this library on its classpath.
+ *
+ * <p>The outbox and the duplicate detection are stored in the service's SQL database, so they
+ * are only created for services that have one. A service without it (the portfolio read model
+ * keeps its data in DynamoDB) still gets the event reader and the retry and dead-letter
+ * handling.
  */
-@AutoConfiguration
+@AutoConfiguration(afterName = "org.springframework.boot.jdbc.autoconfigure.JdbcClientAutoConfiguration")
 @EnableScheduling
 public class KafkaSupportAutoConfiguration {
 
@@ -35,6 +41,7 @@ public class KafkaSupportAutoConfiguration {
      * @return the writer
      */
     @Bean
+    @ConditionalOnBean(JdbcClient.class)
     OutboxWriter outboxWriter(JdbcClient jdbc, JsonMapper json) {
         return new OutboxWriter(jdbc, json);
     }
@@ -49,6 +56,7 @@ public class KafkaSupportAutoConfiguration {
      * @return the relay
      */
     @Bean
+    @ConditionalOnBean(JdbcClient.class)
     @ConditionalOnProperty(name = "pots.outbox.relay-enabled", havingValue = "true", matchIfMissing = true)
     OutboxRelay outboxRelay(
             JdbcClient jdbc, KafkaOperations<String, String> kafka, PlatformTransactionManager transactionManager) {
@@ -62,6 +70,7 @@ public class KafkaSupportAutoConfiguration {
      * @return the helper
      */
     @Bean
+    @ConditionalOnBean(JdbcClient.class)
     ProcessedEvents processedEvents(JdbcClient jdbc) {
         return new ProcessedEvents(jdbc);
     }
