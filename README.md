@@ -37,6 +37,20 @@ docker compose -f deploy/docker-compose.yml up -d   # Kafka, MySQL, LocalStack, 
 ./mvnw test                                         # unit and integration tests only
 ```
 
+To use the platform by hand or from a client app, start everything with one script. It starts
+Kafka, MySQL and LocalStack in Docker and each service as its own process on its default port;
+the gateway on `http://localhost:8080` is the only address a client needs.
+
+```bash
+deploy/run-local.sh start                     # build if needed, start, wait until it answers
+deploy/run-local.sh status
+deploy/run-local.sh close-window 2026-01-05   # run a dealing window now instead of at 14:05
+deploy/run-local.sh stop
+```
+
+Orders wait for the dealing window of their `dealingDate`. `close-window` runs it straight
+away, so an order can be followed to `FILLED` without waiting for the next working day.
+
 ## Layout
 
 ```
