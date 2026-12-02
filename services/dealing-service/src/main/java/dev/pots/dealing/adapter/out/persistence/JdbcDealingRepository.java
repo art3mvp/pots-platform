@@ -62,6 +62,14 @@ class JdbcDealingRepository implements DealingRepository {
     }
 
     @Override
+    public List<Order> findOrdersOfPot(UUID potId) {
+        return jdbc.sql("SELECT * FROM customer_order WHERE pot_id = :potId ORDER BY created_at DESC, id")
+                .param("potId", potId.toString())
+                .query(JdbcDealingRepository::toOrder)
+                .list();
+    }
+
+    @Override
     public List<Group> groupsWithAcceptedOrders(LocalDate dealingDate) {
         return jdbc.sql("""
                 SELECT DISTINCT isin, side FROM customer_order

@@ -1,9 +1,13 @@
 name: CI
 
+# Every push to any branch. A pull request shows the result of its latest commit, so the
+# check is there before the pull request is even opened and does not depend on it.
 on:
   push:
-    branches: [main]
-  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:

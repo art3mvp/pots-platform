@@ -54,6 +54,38 @@ class AccountApiIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void listsTheAccountsOfACustomerOldestFirst() {
+        UUID customerId = UUID.randomUUID();
+        Object isa = post("/v1/accounts", "list-1",
+                Map.of("customerId", customerId, "type", "ISA", "currency", "GBP")).getBody().get("id");
+        Object gia = post("/v1/accounts", "list-2",
+                Map.of("customerId", customerId, "type", "GIA", "currency", "GBP")).getBody().get("id");
+        post("/v1/accounts", "list-3", Map.of("customerId", UUID.randomUUID(), "type", "GIA", "currency", "GBP"));
+
+        List<Map<String, Object>> accounts = client().get().uri("/v1/accounts?customerId={id}", customerId)
+                .retrieve().body(JSON_LIST);
+
+        assertThat(accounts).extracting(account -> account.get("id")).containsExactly(isa, gia);
+        assertThat(accounts.getFirst()).containsEntry("type", "ISA").containsEntry("currency", "GBP");
+    }
+
+    @Test
+    void customerWithoutAccountsGetsAnEmptyList() {
+        List<Map<String, Object>> accounts = client().get().uri("/v1/accounts?customerId={id}", UUID.randomUUID())
+                .retrieve().body(JSON_LIST);
+
+        assertThat(accounts).isEmpty();
+    }
+
+    @Test
+    void listingAccountsWithoutACustomerIsABadRequest() {
+        HttpStatusCode status = client().get().uri("/v1/accounts")
+                .exchange((request, response) -> response.getStatusCode());
+
+        assertThat(status).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
     void unknownAccountIsA404Problem() {
         ResponseEntity<Map<String, Object>> response = client().get()
                 .uri("/v1/accounts/{id}", UUID.randomUUID())

@@ -1,6 +1,7 @@
 package dev.pots.account.application.port.out;
 
 import dev.pots.account.domain.Account;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,4 +24,12 @@ public interface AccountRepository {
      * @return the account, if it exists
      */
     Optional<Account> findById(UUID accountId);
+
+    /**
+     * Finds the accounts of a customer.
+     *
+     * @param customerId owner to look up
+     * @return the accounts, oldest first
+     */
+    List<Account> findByCustomerId(UUID customerId);
 }

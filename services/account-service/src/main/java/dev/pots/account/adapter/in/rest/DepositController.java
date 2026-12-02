@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -61,6 +62,17 @@ public class DepositController {
         Deposit deposit = requestDeposit.requestDeposit(
                 new RequestDepositUseCase.Command(potId, amount, idempotencyKey));
         return ResponseEntity.accepted().body(DepositResponse.from(deposit));
+    }
+
+    /**
+     * Lists the deposits of a pot, for a history screen.
+     *
+     * @param potId pot to read
+     * @return the deposits, newest first
+     */
+    @GetMapping
+    public List<DepositResponse> list(@PathVariable UUID potId) {
+        return viewDeposit.deposits(potId).stream().map(DepositResponse::from).toList();
     }
 
     /**

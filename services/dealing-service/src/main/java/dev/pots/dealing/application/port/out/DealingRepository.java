@@ -41,6 +41,14 @@ public interface DealingRepository {
     Optional<Order> findOrder(UUID orderId);
 
     /**
+     * Finds the orders of a pot.
+     *
+     * @param potId pot to look up
+     * @return the orders, newest first
+     */
+    List<Order> findOrdersOfPot(UUID potId);
+
+    /**
      * Lists the instrument and side combinations that have accepted orders for a dealing date.
      *
      * @param dealingDate window to look at

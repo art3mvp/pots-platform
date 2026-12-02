@@ -4,10 +4,12 @@ Feature: A client app reaches every service through one address
   and keeps internal endpoints off the public address.
 
   Scenario: Open an account, pay in and see the money, all through the gateway
+    * def customerId = uuid()
+
     Given url gatewayUrl
     And path 'v1/accounts'
     And header Idempotency-Key = uuid()
-    And request { customerId: '#(uuid())', type: 'GIA', currency: 'GBP' }
+    And request { customerId: '#(customerId)', type: 'GIA', currency: 'GBP' }
     When method post
     Then status 201
     * def accountId = response.id
@@ -47,6 +49,27 @@ Feature: A client app reaches every service through one address
     And retry until responseStatus == 200 && response.cash.length == 1
     When method get
     Then match response.cash == [{ amount: '75.00', currency: 'GBP' }]
+
+    # What an app needs to rebuild its screens after a restart: it only remembers the customer.
+    Given url gatewayUrl
+    And path 'v1/accounts'
+    And param customerId = customerId
+    When method get
+    Then status 200
+    And match response[*].id == [ '#(accountId)' ]
+
+    Given url gatewayUrl
+    And path 'v1/pots', potId, 'deposits'
+    And retry until responseStatus == 200 && response[0].status == 'SETTLED'
+    When method get
+    Then match response[*].id == [ '#(depositId)' ]
+
+    Given url gatewayUrl
+    And path 'v1/orders'
+    And param potId = potId
+    When method get
+    Then status 200
+    And match response == []
 
   Scenario: Internal endpoints are not reachable through the gateway
     Given url gatewayUrl

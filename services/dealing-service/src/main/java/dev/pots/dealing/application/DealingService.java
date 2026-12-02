@@ -19,6 +19,7 @@ import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Currency;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -87,6 +88,12 @@ public class DealingService
     @Transactional(readOnly = true)
     public Order order(UUID orderId) {
         return repository.findOrder(orderId).orElseThrow(() -> new OrderNotFoundException(orderId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Order> orders(UUID potId) {
+        return repository.findOrdersOfPot(potId);
     }
 
     @Override

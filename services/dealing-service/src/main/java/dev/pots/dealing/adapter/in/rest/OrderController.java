@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** REST API for customer orders. */
@@ -57,6 +59,18 @@ public class OrderController {
         Order order = placeOrder.place(new PlaceOrderUseCase.Command(
                 request.potId(), request.isin(), request.side(), new BigDecimal(request.quantity()), idempotencyKey));
         return ResponseEntity.accepted().body(OrderResponse.from(order));
+    }
+
+    /**
+     * Lists the orders of a pot, for a history screen. The dealing service does not own pots,
+     * so an unknown pot simply has no orders.
+     *
+     * @param potId pot to read
+     * @return the orders, newest first
+     */
+    @GetMapping
+    public List<OrderResponse> list(@RequestParam UUID potId) {
+        return viewOrder.orders(potId).stream().map(OrderResponse::from).toList();
     }
 
     /**
