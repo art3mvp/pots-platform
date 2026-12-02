@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: dealing-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/dealing
+    username: dealing
+    password: local-dealing
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      # Wait for all in-sync replicas and deduplicate broker-side retries.
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+server:
+  port: 8083
+pots:
+  dealing:
+    # Shortly after the 14:00 London cut-off on every working day.
+    close-cron: "0 5 14 * * MON-FRI"
+  broker:
+    fix:
+      enabled: true
+      # The broker's FIX acceptor. Locally this is services/fake-broker.
+      host: localhost
+      port: 9878
+      # FIX names of this service and of the broker.
+      sender-comp-id: POTS
+      target-comp-id: BROKER
+      # Currency assumed when an execution report does not state one.
+      currency: GBP
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
