@@ -21,6 +21,12 @@ the patterns a real money-handling system needs.
 | Architecture decision records | `docs/adr/` |
 | Tests: JUnit 5, Testcontainers, ArchUnit, Karate | each module; `e2e-tests` runs Karate scenarios against all services |
 
+## Architecture
+
+Four services that own their data and talk only through Kafka events, plus stand-ins for the
+bank and the broker. [docs/architecture.md](docs/architecture.md) has the service map and
+step-by-step diagrams of the deposit saga and the daily dealing run.
+
 ## Run it
 
 Requirements: JDK 21 and Docker.
@@ -40,6 +46,7 @@ services/fake-bank  stand-in for a bank's Open Banking API, used locally and in 
 services/fake-broker  stand-in for an executing broker, accepts orders over FIX 4.4
 deploy/           docker-compose and Kubernetes manifests
 e2e-tests/        Karate scenarios run against all services as separate processes
+docs/architecture.md  service map and sequence diagrams of the main flows
 docs/adr/         architecture decision records
 ```
 
