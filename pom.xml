@@ -29,6 +29,8 @@
         <module>services/fake-broker</module>
         <module>services/dealing-service</module>
         <module>services/portfolio-service</module>
+        <!-- Last on purpose: it starts the runnable jars the modules above have built. -->
+        <module>e2e-tests</module>
     </modules>
 
     <properties>
@@ -37,6 +39,7 @@
         <archunit.version>1.5.1</archunit.version>
         <quickfixj.version>3.0.2</quickfixj.version>
         <aws-sdk.version>2.59.15</aws-sdk.version>
+        <karate.version>1.5.2</karate.version>
     </properties>
 
     <dependencyManagement>

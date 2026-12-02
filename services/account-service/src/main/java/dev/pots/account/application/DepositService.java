@@ -2,6 +2,7 @@ package dev.pots.account.application;
 
 import dev.pots.account.application.port.in.CompleteDepositUseCase;
 import dev.pots.account.application.port.in.RequestDepositUseCase;
+import dev.pots.account.application.port.in.ViewDepositQuery;
 import dev.pots.account.application.port.out.AccountRepository;
 import dev.pots.account.application.port.out.DepositEventPublisher;
 import dev.pots.account.application.port.out.DepositRepository;
@@ -10,6 +11,7 @@ import dev.pots.account.application.port.out.PotRepository;
 import dev.pots.account.domain.Account;
 import dev.pots.account.domain.AccountNotFoundException;
 import dev.pots.account.domain.Deposit;
+import dev.pots.account.domain.DepositNotFoundException;
 import dev.pots.account.domain.DepositStatus;
 import dev.pots.account.domain.IsaAllowance;
 import dev.pots.account.domain.IsaAllowanceExceededException;
@@ -39,7 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
  * </ol>
  */
 @Service
-public class DepositService implements RequestDepositUseCase, CompleteDepositUseCase {
+public class DepositService implements RequestDepositUseCase, CompleteDepositUseCase, ViewDepositQuery {
 
     /** Tax years follow UK dates, whatever time zone the server runs in. */
     private static final ZoneId UK = ZoneId.of("Europe/London");
@@ -119,5 +121,13 @@ public class DepositService implements RequestDepositUseCase, CompleteDepositUse
         if (account.type().hasContributionLimit()) {
             subscriptions.release(account.id(), deposit.taxYear(), deposit.amount());
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Deposit deposit(UUID potId, UUID depositId) {
+        return deposits.findById(depositId)
+                .filter(deposit -> deposit.potId().equals(potId))
+                .orElseThrow(() -> new DepositNotFoundException(depositId));
     }
 }
