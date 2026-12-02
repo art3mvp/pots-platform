@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: portfolio-service
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      # Only used to publish to dead-letter topics.
+      acks: all
+    consumer:
+      auto-offset-reset: earliest
+      # Offsets are committed by the listener container after the handler returns.
+      enable-auto-commit: false
+server:
+  port: 8084
+pots:
+  dynamodb:
+    table: portfolio
+    region: eu-west-2
+    # Local development talks to LocalStack and creates the table at startup. On AWS both are
+    # left out: the SDK finds the real endpoint and credentials, and the table is created by
+    # infrastructure code.
+    endpoint: http://localhost:4566
+    create-table: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true

@@ -28,6 +28,7 @@
         <module>services/fake-bank</module>
         <module>services/fake-broker</module>
         <module>services/dealing-service</module>
+        <module>services/portfolio-service</module>
     </modules>
 
     <properties>
@@ -35,10 +36,18 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <archunit.version>1.5.1</archunit.version>
         <quickfixj.version>3.0.2</quickfixj.version>
+        <aws-sdk.version>2.59.15</aws-sdk.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>software.amazon.awssdk</groupId>
+                <artifactId>bom</artifactId>
+                <version>${aws-sdk.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <!-- Modules of this project: the version is declared once, here. -->
             <dependency>
                 <groupId>dev.pots</groupId>
